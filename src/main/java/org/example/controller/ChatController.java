@@ -298,14 +298,17 @@ public class ChatController {
             try {
                 logger.info("收到 AI 智能运维请求 - 启动多 Agent 协作流程");
 
+                // 创建 DashScope API 客户端实例，用于建立与阿里云通义千问（DashScope）大模型服务的连接
                 DashScopeApi dashScopeApi = chatService.createDashScopeApi();
+                
+                // 构建 ChatModel，配置模型参数以优化 AI Ops 分析任务的输出质量
                 DashScopeChatModel chatModel = DashScopeChatModel.builder()
-                        .dashScopeApi(dashScopeApi)
+                        .dashScopeApi(dashScopeApi) // 绑定 API 客户端
                         .defaultOptions(DashScopeChatOptions.builder()
-                                .withModel(DashScopeChatModel.DEFAULT_MODEL_NAME)
-                                .withTemperature(0.3)
-                                .withMaxToken(8000)
-                                .withTopP(0.9)
+                                .withModel(DashScopeChatModel.DEFAULT_MODEL_NAME) // 使用默认模型（通常为 qwen-plus 或 qwen-max，视具体配置而定）
+                                .withTemperature(0.3) // 温度系数：较低值（0.3）使输出更确定、专注，适合逻辑分析和运维报告生成
+                                .withMaxToken(8000)   // 最大生成长度：允许生成较长的详细分析报告
+                                .withTopP(0.9)        // 核采样参数：限制候选词范围，平衡多样性与准确性
                                 .build())
                         .build();
 
